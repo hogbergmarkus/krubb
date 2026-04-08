@@ -1,0 +1,21 @@
+{
+  "name": "Krubb (React/Vite)",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:20-bookworm",
+  "runArgs": ["--add-host=host.docker.internal:host-gateway"],
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+      },
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "bradlc.vscode-tailwindcss",
+        "streetsidesoftware.code-spell-checker",
+        "saoudrizwan.claude-dev"
+      ]
+    }
+  }
+}
