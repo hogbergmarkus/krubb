@@ -68,3 +68,17 @@ export const addDish = (dish: Dish) => {
   const currentDishes = getDishes();
   localStorage.setItem("dishes", JSON.stringify([...currentDishes, dish]));
 };
+
+export const updateDish = (updatedDish: Dish) => {
+  let dishes = getDishes();
+  dishes = dishes.map((dish) =>
+    dish.id === updatedDish.id ? updatedDish : dish,
+  );
+  localStorage.setItem("dishes", JSON.stringify(dishes));
+};
+
+export const deleteDish = (id: string) => {
+  let dishes = getDishes();
+  dishes = dishes.filter((dish) => dish.id !== id);
+  localStorage.setItem("dishes", JSON.stringify(dishes));
+};
