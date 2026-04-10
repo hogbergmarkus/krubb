@@ -9,92 +9,110 @@ import {
 import DishFormModal from "./DishFormModal";
 
 const DishesView: React.FC = () => {
-  const [dishes, setDishes] = useState<Dish[]>(getDishes());
+  const [searchTerm, setSearchTerm] = useState("");
+  const [dishes, setDishes] = useState<Dish[]>(() => getDishes());
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingDish, setEditingDish] = useState<Dish | null>(null);
 
-  const handleAddDish = () => {
-    setIsModalOpen(true);
+  const filteredDishes = dishes.filter((dish) =>
+    dish.title.toLowerCase().includes(searchTerm.toLowerCase()),
+  );
+
+  const handleOpenAdd = () => {
     setEditingDish(null);
-  };
-
-  const handleEditDish = (dish: Dish) => {
     setIsModalOpen(true);
-    setEditingDish(dish);
   };
 
-  const handleSubmitDish = (newDish: Dish) => {
+  const handleOpenEdit = (dish: Dish) => {
+    setEditingDish(dish);
+    setIsModalOpen(true);
+  };
+
+  const handleDelete = (id: string) => {
+    if (window.confirm("Är du säker på att du vill ta bort den här rätten?")) {
+      deleteDish(id);
+      setDishes(getDishes());
+    }
+  };
+
+  const handleSubmit = (dishData: Dish) => {
     if (editingDish) {
-      updateDish(newDish);
+      updateDish(dishData);
     } else {
-      addDish(newDish);
+      addDish(dishData);
     }
     setIsModalOpen(false);
     setDishes(getDishes());
   };
 
-  const handleDeleteDish = (id: string) => {
-    deleteDish(id);
-    setDishes(getDishes());
-  };
-
   return (
-    <div className="bg-slate-900 min-h-screen flex flex-col items-center">
-      <h1 className="text-4xl font-bold text-violet-600 mt-8">Maträtter</h1>
-      <button
-        onClick={handleAddDish}
-        className="fixed bottom-20 right-4 rounded-full p-4 bg-violet-600 hover:bg-violet-500 text-white shadow-lg"
-      >
-        +
-      </button>
+    <div className="w-full max-w-2xl px-4 flex flex-col items-center relative h-full">
+      <input
+        type="text"
+        placeholder="Sök efter maträtter..."
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+        className="w-full p-4 mb-6 bg-slate-800 text-white border border-slate-700 rounded-xl focus:outline-none focus:border-violet-500 shadow-sm transition-colors"
+      />
 
-      {dishes.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 p-8">
-          {dishes.map((dish) => (
+      <div className="w-full space-y-3 pb-32">
+        {filteredDishes.length === 0 ? (
+          <p className="text-slate-400 text-center py-8">
+            {searchTerm
+              ? "Hittade inga rätter som matchar sökningen."
+              : "Här var det tomt! Lägg till en ny rätt."}
+          </p>
+        ) : (
+          filteredDishes.map((dish) => (
             <div
               key={dish.id}
-              className="bg-slate-800 rounded-lg p-4 space-y-2"
+              className="bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-sm flex flex-col sm:flex-row justify-between sm:items-center group gap-4"
             >
-              <h2 className="text-xl font-bold text-violet-400">
-                {dish.title}
-              </h2>
-              <p className="text-slate-300">
-                <span className="font-semibold text-slate-400">
-                  Kategorier:
-                </span>{" "}
-                {dish.categoryIds
-                  .map((id) => id.charAt(0).toUpperCase() + id.slice(1))
-                  .join(", ")}
-              </p>
-              <div className="flex justify-end gap-3 pt-4">
+              <div>
+                <h3 className="text-lg font-bold text-slate-100">
+                  {dish.title}
+                </h3>
+                <p className="text-sm text-slate-400 mt-1">
+                  {dish.categoryIds
+                    .map((id) => id.charAt(0).toUpperCase() + id.slice(1))
+                    .join(", ")}
+                </p>
+              </div>
+              <div className="flex gap-2">
                 <button
-                  onClick={() => handleEditDish(dish)}
-                  className="rounded-lg px-5 py-2 text-white bg-violet-600 hover:bg-violet-500 font-medium transition-colors"
+                  onClick={() => handleOpenEdit(dish)}
+                  className="text-slate-300 bg-slate-700 hover:bg-violet-600 hover:text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
                 >
                   Redigera
                 </button>
                 <button
-                  onClick={() => handleDeleteDish(dish.id)}
-                  className="rounded-lg px-5 py-2 text-white bg-red-600 hover:bg-red-500 font-medium transition-colors"
+                  onClick={() => handleDelete(dish.id)}
+                  className="text-slate-300 bg-slate-700 hover:bg-red-600 hover:text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
                 >
                   Ta bort
                 </button>
               </div>
             </div>
-          ))}
-        </div>
-      ) : (
-        <p className="text-slate-300 mt-12">
-          Här var det tomt! Lägg till din första maträtt.
-        </p>
-      )}
+          ))
+        )}
+      </div>
 
-      <DishFormModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSubmit={handleSubmitDish}
-        initialDish={editingDish}
-      />
+      <button
+        onClick={handleOpenAdd}
+        className="fixed bottom-8 right-8 w-16 h-16 bg-violet-600 rounded-full flex items-center justify-center text-white text-4xl font-light shadow-xl shadow-violet-900/50 hover:bg-violet-500 hover:scale-105 transition-all"
+      >
+        +
+      </button>
+
+      {/* Här är magin: Modalen ritas bara ut i DOM:en när isModalOpen är true */}
+      {isModalOpen && (
+        <DishFormModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          onSubmit={handleSubmit}
+          initialDish={editingDish}
+        />
+      )}
     </div>
   );
 };

@@ -5,7 +5,7 @@ interface DishFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (dish: Dish) => void;
-  initialDish: Dish | null; // <-- Här är den fixade typen!
+  initialDish: Dish | null;
 }
 
 const DishFormModal: React.FC<DishFormModalProps> = ({
@@ -20,12 +20,14 @@ const DishFormModal: React.FC<DishFormModalProps> = ({
   );
   const categories = getCategories();
 
+  // Denna returnerar null om modalen är stängd
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const newDish: Dish = {
-      id: initialDish?.id || crypto.randomUUID(),
+      // Vi använder Date.now() som säkert ID om man lägger till en ny rätt
+      id: initialDish?.id || Date.now().toString(),
       title,
       categoryIds,
     };
@@ -40,7 +42,6 @@ const DishFormModal: React.FC<DishFormModalProps> = ({
         </h2>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Titel-fältet */}
           <div>
             <label
               htmlFor="title"
@@ -59,7 +60,6 @@ const DishFormModal: React.FC<DishFormModalProps> = ({
             />
           </div>
 
-          {/* Kategorier-fältet */}
           <div>
             <label className="block text-slate-300 font-medium mb-2">
               Kategorier
@@ -96,7 +96,6 @@ const DishFormModal: React.FC<DishFormModalProps> = ({
             </div>
           </div>
 
-          {/* Knappar (Sparat & Stäng) */}
           <div className="flex justify-end gap-3 pt-6 mt-6 border-t border-slate-700">
             <button
               type="button"
