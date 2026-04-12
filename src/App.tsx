@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import "./App.css";
 import HomeView from "./components/HomeView";
 import DishesView from "./components/DishesView";
