@@ -1,27 +1,46 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { getCategories, type Category } from "../dataService";
 
-interface Props {
+interface CategoryFilterProps {
   selectedCategories: string[];
-  onToggleCategory: (categoryId: string) => void;
+  onToggleCategory: (category: string) => void;
 }
 
-const CategoryFilter: React.FC<Props> = ({
+const CategoryFilter: React.FC<CategoryFilterProps> = ({
   selectedCategories,
   onToggleCategory,
 }) => {
-  const categories = getCategories();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Hämta kategorierna från Django när komponenten laddas
+  useEffect(() => {
+    const fetchCats = async () => {
+      const data = await getCategories();
+      setCategories(data);
+      setIsLoading(false);
+    };
+    fetchCats();
+  }, []);
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center mb-8">
+        <p className="text-slate-400 text-sm animate-pulse">Laddar filter...</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-wrap justify-center gap-3 my-8 max-w-2xl px-4">
-      {categories.map((category: Category) => (
+    <div className="flex flex-wrap gap-2 justify-center mb-8">
+      {categories.map((category) => (
         <button
           key={category.id}
           onClick={() => onToggleCategory(category.id)}
-          className={`rounded-full px-5 py-2 text-sm font-semibold transition-all ${
+          className={`px-4 py-2 rounded-full font-medium transition-all duration-200 ${
             selectedCategories.includes(category.id)
-              ? "bg-violet-600 text-white shadow-lg shadow-violet-500/40 scale-105"
-              : "bg-slate-700 text-slate-300 hover:bg-slate-600"
+              ? "bg-violet-600 text-white shadow-lg shadow-violet-900/50 scale-105"
+              : "bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700"
           }`}
         >
           {category.name}

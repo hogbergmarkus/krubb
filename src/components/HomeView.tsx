@@ -16,8 +16,11 @@ const HomeView: React.FC = () => {
     );
   };
 
-  const handleRandomDish = () => {
-    const allDishes = getDishes();
+  // LÄGG TILL ASYNC HÄR:
+  const handleRandomDish = async () => {
+    // LÄGG TILL AWAIT HÄR:
+    const allDishes = await getDishes();
+
     const filteredDishes =
       selectedCategories.length > 0
         ? allDishes.filter((dish) =>

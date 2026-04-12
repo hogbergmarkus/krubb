@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   getDishes,
   addDish,
@@ -7,12 +7,33 @@ import {
   type Dish,
 } from "../dataService";
 import DishFormModal from "./DishFormModal";
+import CategoryManagerModal from "./CategoryManagerModal"; // Import för den nya modalen!
 
 const DishesView: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [dishes, setDishes] = useState<Dish[]>(() => getDishes());
+  const [dishes, setDishes] = useState<Dish[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false); // State för kategori-modalen
   const [editingDish, setEditingDish] = useState<Dish | null>(null);
+
+  useEffect(() => {
+    const fetchInitial = async () => {
+      const data = await getDishes();
+      setDishes(data);
+      setIsLoading(false);
+    };
+
+    fetchInitial();
+  }, []);
+
+  const reloadDishes = async () => {
+    setIsLoading(true);
+    const data = await getDishes();
+    setDishes(data);
+    setIsLoading(false);
+  };
 
   const filteredDishes = dishes.filter((dish) =>
     dish.title.toLowerCase().includes(searchTerm.toLowerCase()),
@@ -28,35 +49,48 @@ const DishesView: React.FC = () => {
     setIsModalOpen(true);
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if (window.confirm("Är du säker på att du vill ta bort den här rätten?")) {
-      deleteDish(id);
-      setDishes(getDishes());
+      await deleteDish(id);
+      await reloadDishes();
     }
   };
 
-  const handleSubmit = (dishData: Dish) => {
+  const handleSubmit = async (dishData: Dish) => {
     if (editingDish) {
-      updateDish(dishData);
+      await updateDish(dishData);
     } else {
-      addDish(dishData);
+      await addDish(dishData);
     }
     setIsModalOpen(false);
-    setDishes(getDishes());
+    await reloadDishes();
   };
 
   return (
     <div className="w-full max-w-2xl px-4 flex flex-col items-center relative h-full">
-      <input
-        type="text"
-        placeholder="Sök efter maträtter..."
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-        className="w-full p-4 mb-6 bg-slate-800 text-white border border-slate-700 rounded-xl focus:outline-none focus:border-violet-500 shadow-sm transition-colors"
-      />
+      {/* Sökfält och knapp för att hantera kategorier bredvid varandra */}
+      <div className="w-full flex flex-col sm:flex-row gap-3 mb-6">
+        <input
+          type="text"
+          placeholder="Sök efter maträtter..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="flex-1 p-4 bg-slate-800 text-white border border-slate-700 rounded-xl focus:outline-none focus:border-violet-500 shadow-sm transition-colors"
+        />
+        <button
+          onClick={() => setIsCategoryModalOpen(true)}
+          className="px-5 py-4 bg-slate-800 border border-slate-700 text-slate-300 rounded-xl hover:bg-slate-700 hover:text-white transition-colors whitespace-nowrap font-medium"
+        >
+          📁 Hantera Kategorier
+        </button>
+      </div>
 
       <div className="w-full space-y-3 pb-32">
-        {filteredDishes.length === 0 ? (
+        {isLoading ? (
+          <p className="text-violet-400 text-center py-8 animate-pulse font-medium">
+            Hämtar rätter från servern...
+          </p>
+        ) : filteredDishes.length === 0 ? (
           <p className="text-slate-400 text-center py-8">
             {searchTerm
               ? "Hittade inga rätter som matchar sökningen."
@@ -104,7 +138,7 @@ const DishesView: React.FC = () => {
         +
       </button>
 
-      {/* Här är magin: Modalen ritas bara ut i DOM:en när isModalOpen är true */}
+      {/* Rutan för att lägga till/redigera maträtter */}
       {isModalOpen && (
         <DishFormModal
           isOpen={isModalOpen}
@@ -113,6 +147,12 @@ const DishesView: React.FC = () => {
           initialDish={editingDish}
         />
       )}
+
+      {/* Rutan för att hantera kategorier */}
+      <CategoryManagerModal
+        isOpen={isCategoryModalOpen}
+        onClose={() => setIsCategoryModalOpen(false)}
+      />
     </div>
   );
 };

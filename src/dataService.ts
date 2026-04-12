@@ -1,84 +1,112 @@
-export type Category = {
-  id: string;
-  name: string;
-};
-
-export type Dish = {
+export interface Dish {
   id: string;
   title: string;
   categoryIds: string[];
-};
+}
 
-const initializeSeedData = () => {
-  const categories: Category[] = [
-    { id: "fisk", name: "Fisk" },
-    { id: "fläsk", name: "Fläsk" },
-    { id: "nötkött", name: "Nötkött" },
-    { id: "husman", name: "Husman" },
-    { id: "pasta", name: "Pasta" },
-    { id: "vegetariskt", name: "Vegetariskt" },
-    { id: "kyckling", name: "Kyckling" },
-  ];
+export interface Category {
+  id: string;
+  name: string;
+}
 
-  const dishes: Dish[] = [
-    {
-      id: "101",
-      title: "Köttbullar med potatismos",
-      categoryIds: ["husman", "nötkött", "fläsk"],
-    },
-    {
-      id: "102",
-      title: "Korv stroganoff med ris",
-      categoryIds: ["husman", "fläsk"],
-    },
-    {
-      id: "103",
-      title: "Spaghetti Bolognese",
-      categoryIds: ["pasta", "nötkött"],
-    },
-    { id: "104", title: "Tacos", categoryIds: ["nötkött"] },
-    { id: "105", title: "Pannkakor", categoryIds: ["husman", "vegetariskt"] },
-    { id: "106", title: "Lax i ugn med potatis", categoryIds: ["fisk"] },
-    { id: "107", title: "Kycklingcurry", categoryIds: ["kyckling"] },
-  ];
+// Adressen till din nya Django-server
+const API_URL = import.meta.env.VITE_API_URL;
 
-  localStorage.setItem("categories", JSON.stringify(categories));
-  localStorage.setItem("dishes", JSON.stringify(dishes));
-
-  return { categories, dishes };
-};
-
-export const getCategories = (): Category[] => {
-  const data = localStorage.getItem("categories");
-  if (!data) {
-    return initializeSeedData().categories;
+// --- GET (Hämta) ---
+export const getCategories = async (): Promise<Category[]> => {
+  try {
+    const response = await fetch(`${API_URL}/categories/`);
+    if (!response.ok) throw new Error("Kunde inte hämta kategorier");
+    return await response.json();
+  } catch (error) {
+    console.error(error);
+    return [];
   }
-  return JSON.parse(data);
 };
 
-export const getDishes = (): Dish[] => {
-  const data = localStorage.getItem("dishes");
-  if (!data) {
-    return initializeSeedData().dishes;
+export const getDishes = async (): Promise<Dish[]> => {
+  try {
+    const response = await fetch(`${API_URL}/dishes/`);
+    if (!response.ok) throw new Error("Kunde inte hämta rätter");
+    return await response.json();
+  } catch (error) {
+    console.error(error);
+    return [];
   }
-  return JSON.parse(data);
 };
 
-export const addDish = (dish: Dish) => {
-  const currentDishes = getDishes();
-  localStorage.setItem("dishes", JSON.stringify([...currentDishes, dish]));
+// --- POST (Skapa) ---
+export const addDish = async (dish: Dish): Promise<void> => {
+  try {
+    await fetch(`${API_URL}/dishes/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(dish),
+    });
+  } catch (error) {
+    console.error("Fel vid tillägg:", error);
+  }
 };
 
-export const updateDish = (updatedDish: Dish) => {
-  let dishes = getDishes();
-  dishes = dishes.map((dish) =>
-    dish.id === updatedDish.id ? updatedDish : dish,
-  );
-  localStorage.setItem("dishes", JSON.stringify(dishes));
+// --- PUT (Uppdatera) ---
+export const updateDish = async (dish: Dish): Promise<void> => {
+  try {
+    await fetch(`${API_URL}/dishes/${dish.id}/`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(dish),
+    });
+  } catch (error) {
+    console.error("Fel vid uppdatering:", error);
+  }
 };
 
-export const deleteDish = (id: string) => {
-  let dishes = getDishes();
-  dishes = dishes.filter((dish) => dish.id !== id);
-  localStorage.setItem("dishes", JSON.stringify(dishes));
+// --- DELETE (Ta bort) ---
+export const deleteDish = async (id: string): Promise<void> => {
+  try {
+    await fetch(`${API_URL}/dishes/${id}/`, {
+      method: "DELETE",
+    });
+  } catch (error) {
+    console.error("Fel vid borttagning:", error);
+  }
+};
+
+// --- KATEGORIER --- //
+
+export const addCategory = async (category: Category): Promise<void> => {
+  try {
+    const response = await fetch(`${API_URL}/categories/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(category),
+    });
+    if (!response.ok) throw new Error("Kategorin finns förmodligen redan!");
+  } catch (error) {
+    console.error("Fel vid tillägg av kategori:", error);
+    throw error; // Kasta vidare felet så vi kan varna användaren
+  }
+};
+
+export const deleteCategory = async (id: string): Promise<void> => {
+  try {
+    await fetch(`${API_URL}/categories/${id}/`, {
+      method: "DELETE",
+    });
+  } catch (error) {
+    console.error("Fel vid borttagning av kategori:", error);
+  }
+};
+
+// (Valfritt) Om vi vill byta namn på en kategori senare
+export const updateCategory = async (category: Category): Promise<void> => {
+  try {
+    await fetch(`${API_URL}/categories/${category.id}/`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(category),
+    });
+  } catch (error) {
+    console.error("Fel vid uppdatering av kategori:", error);
+  }
 };
