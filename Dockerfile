@@ -1,11 +1,13 @@
-# 1. Vi använder den officiella, pyttelilla Caddy-servern
+# Steg 1: Bygg-fasen (här installeras Node och koden byggs)
+FROM node:20-alpine as build-stage
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+RUN npm run build
+
+# Steg 2: Produktions-fasen (här körs den lilla Caddy-servern)
 FROM caddy:2-alpine
-
-# 2. Vi kopierar in din färdigbyggda app till serverns mapp
-COPY dist /srv
-
-# 3. Vi kopierar in vår magiska konfigurationsfil
+COPY --from=build-stage /app/dist /srv
 COPY Caddyfile /etc/caddy/Caddyfile
-
-# 4. Vi exponerar webb-porten
 EXPOSE 80
