@@ -1,0 +1,8 @@
+:80 {
+    root * /srv
+    encode gzip
+    file_server
+    
+    # Här är magin som Nginx behöver 10 rader för att förstå:
+    try_files {path} /index.html
+}
